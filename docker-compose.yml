@@ -1,0 +1,52 @@
+services:
+  legal-ai-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: legal-ai-backend
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_REDIS_HOST=redis
+      - SPRING_REDIS_PORT=6379
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.openai.com}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4}
+    depends_on:
+      redis:
+        condition: service_started
+    networks:
+      - legal-ai-network
+    restart: unless-stopped
+
+  legal-ai-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: legal-ai-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - legal-ai-backend
+    networks:
+      - legal-ai-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: legal-ai-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    networks:
+      - legal-ai-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+networks:
+  legal-ai-network:
+    driver: bridge

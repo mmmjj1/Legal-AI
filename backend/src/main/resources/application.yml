@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: legal-ai-platform
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  datasource:
+    url: jdbc:h2:mem:legalaidb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+server:
+  port: 8081
+
+legal-ai:
+  llm:
+    api-key: ${LLM_API_KEY:demo-key}
+    base-url: ${LLM_BASE_URL:https://api.openai.com}
+    model: ${LLM_MODEL:gpt-4}
+    temperature: 0.3
+    max-tokens: 4096
+    timeout-seconds: 120
+  rag:
+    embedding-model: text-embedding-ada-002
+    top-k: 5
+    similarity-threshold: 0.7
+  agent:
+    max-retries: 2
+    timeout-seconds: 60
+    websocket-buffer-size: 65536
+
+logging:
+  level:
+    com.legalai: INFO
